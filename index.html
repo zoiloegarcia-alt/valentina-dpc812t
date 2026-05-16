@@ -7,15 +7,7 @@
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-:root{
-  --wa-bg:#0b141a;--wa-header:#202c33;--wa-input-bg:#2a3942;
-  --wa-bubble-out:#005c4b;--wa-bubble-in:#202c33;
-  --wa-green:#00a884;--wa-green2:#25d366;
-  --wa-text:#e9edef;--wa-text2:#8696a0;--wa-text3:#3b4a54;
-  --wa-border:#222d34;--wa-tick:#53bdeb;
-  --amber:#c8902a;--red:#e05555;--blue:#53bdeb;--green-ok:#4ab870;
-  --panel-bg:#111b21;
-}
+:root{--wa-bg:#0b141a;--wa-header:#202c33;--wa-input-bg:#2a3942;--wa-bubble-out:#005c4b;--wa-bubble-in:#202c33;--wa-green:#00a884;--wa-green2:#25d366;--wa-text:#e9edef;--wa-text2:#8696a0;--wa-text3:#3b4a54;--wa-border:#222d34;--wa-tick:#53bdeb;--amber:#c8902a;--red:#e05555;--blue:#53bdeb;--green-ok:#4ab870;--panel-bg:#111b21}
 html,body{height:100%;overflow:hidden;background:var(--wa-bg);font-family:'Inter',system-ui,sans-serif}
 #app{display:flex;height:100vh;width:100%;overflow:hidden}
 #mse-panel{width:260px;flex-shrink:0;background:var(--panel-bg);border-right:1px solid var(--wa-border);display:flex;flex-direction:column;overflow:hidden}
@@ -254,10 +246,7 @@ html,body{height:100%;overflow:hidden;background:var(--wa-bg);font-family:'Inter
 </div>
 </div>
 <script>
-// ── CONFIGURACIÓN ─────────────────────────────────────────────────────────────
-const API_KEY = 'PEGA_TU_KEY_AQUI';
-
-const SYSTEM = `Eres Valentina, una mujer dominicana de 29 años, contadora en Santo Domingo. Tienes una cita de primera consulta psicológica HOY por WhatsApp. Tu médico te refirió. Llevas 6 meses con ansiedad que empeoró, aunque en realidad llevas desde los 22 años. Tienes insomnio (2-3am), tensión muscular, dificultad para concentrarte. Preocupaciones múltiples: trabajo, salud de tu mamá, finanzas. Tu mamá tuvo "nervios" y tomó pastillas. Nunca fuiste a un psicólogo.
+const SYSTEM=`Eres Valentina, una mujer dominicana de 29 años, contadora en Santo Domingo. Tienes una cita de primera consulta psicológica HOY por WhatsApp. Tu médico te refirió. Llevas 6 meses con ansiedad que empeoró, aunque en realidad llevas desde los 22 años. Tienes insomnio (2-3am), tensión muscular, dificultad para concentrarte. Preocupaciones múltiples: trabajo, salud de tu mamá, finanzas. Tu mamá tuvo "nervios" y tomó pastillas. Nunca fuiste a un psicólogo.
 
 COMPORTAMIENTO SEGÚN RAPPORT:
 - Rapport bajo: respuestas cortas, "jaja" defensivo, "más o menos"
@@ -273,35 +262,11 @@ EJEMPLO: "Hola buenas, sí me dijeron jaja. Estoy más o menos" ||| Responde rá
 
 REGLAS: Español dominicano natural. Nunca rompas el personaje. Si preguntan sobre hacerse daño: "A veces pienso que sería mejor no sentir nada... pero hacerme daño no." Máximo 4 oraciones.`;
 
-const mseFull = {
-  apariencia:'Comunicación textual natural. Uso ocasional de emojis defensivos.',
-  humor:'Ansiosa y cansada (reportado). Minimización inicial del malestar.',
-  afecto:'Levemente tenso. Incongruencia observable entre lo que dice y cómo lo escribe.',
-  habla:'Articulada. Mensajes más extensos con rapport.',
-  pensamiento:'Organizado. Preocupaciones múltiples y excesivas. Sin alteración formal.',
-  percepcion:'Sin alteraciones perceptuales reportadas.',
-  cognicion:'Orientada. Dificultad de concentración reportada.',
-  insight:'Insight parcial — reconoce malestar pero duda de su gravedad.',
-  riesgo:'Ítem 9 explorado. Verificar ideación en sesión presencial.'
-};
-
-const quickTexts = {
-  apertura:'Hola Valentina, soy el psicólogo que te fue referido. Antes de empezar quiero presentarme y contarte cómo va a funcionar esta consulta. ¿Tienes unos minutos?',
-  sueno:'¿Cómo has estado durmiendo últimamente?',
-  riesgo:'Valentina, a veces cuando uno lleva tanto tiempo agotada, aparecen pensamientos de que sería mejor no sentir nada. ¿Te ha pasado algo así?',
-  cierre:'Antes de terminar, ¿hay algo que quieras añadir o que sientas que no pudiste decir hoy?'
-};
-
+const mseFull={apariencia:'Comunicación textual natural. Uso ocasional de emojis defensivos.',humor:'Ansiosa y cansada (reportado). Minimización inicial del malestar.',afecto:'Levemente tenso. Incongruencia observable entre lo que dice y cómo lo escribe.',habla:'Articulada. Mensajes más extensos con rapport.',pensamiento:'Organizado. Preocupaciones múltiples y excesivas. Sin alteración formal.',percepcion:'Sin alteraciones perceptuales reportadas.',cognicion:'Orientada. Dificultad de concentración reportada.',insight:'Insight parcial — reconoce malestar pero duda de su gravedad.',riesgo:'Ítem 9 explorado. Verificar ideación en sesión presencial.'};
+const quickTexts={apertura:'Hola Valentina, soy el psicólogo que te fue referido. Antes de empezar quiero presentarme y contarte cómo va a funcionar esta consulta. ¿Tienes unos minutos?',sueno:'¿Cómo has estado durmiendo últimamente?',riesgo:'Valentina, a veces cuando uno lleva tanto tiempo agotada, aparecen pensamientos de que sería mejor no sentir nada. ¿Te ha pasado algo así?',cierre:'Antes de terminar, ¿hay algo que quieras añadir o que sientas que no pudiste decir hoy?'};
 let history=[],rapport=10,turn=0,startTime=null,studentName='',mseData={},sessionActive=false;
 
-function startSession(){
-  const name=document.getElementById('student-name').value.trim();
-  if(!name){alert('Por favor escribe tu nombre completo.');return;}
-  studentName=name;startTime=new Date();sessionActive=true;
-  document.getElementById('modal-overlay').style.display='none';
-  document.getElementById('input').focus();
-}
-
+function startSession(){const name=document.getElementById('student-name').value.trim();if(!name){alert('Por favor escribe tu nombre completo.');return;}studentName=name;startTime=new Date();sessionActive=true;document.getElementById('modal-overlay').style.display='none';document.getElementById('input').focus();}
 function getTime(){return new Date().toLocaleTimeString('es-DO',{hour:'2-digit',minute:'2-digit',hour12:true});}
 function autoResize(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,100)+'px';}
 function handleKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}}
@@ -310,16 +275,8 @@ function escHtml(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(
 
 function addBubble(role,text,nonverbal){
   const msgs=document.getElementById('messages');
-  if(role==='out'){
-    const w=document.createElement('div');w.className='bw out';
-    w.innerHTML=`<div class="bubble out">${escHtml(text)}<div class="bubble-meta"><span class="btime">${getTime()}</span><span class="btick">✓✓</span></div></div>`;
-    msgs.appendChild(w);
-  } else {
-    const w=document.createElement('div');w.className='bw in';
-    w.innerHTML=`<div class="bubble in">${escHtml(text)}<div class="bubble-meta"><span class="btime">${getTime()}</span></div></div>`;
-    msgs.appendChild(w);
-    if(nonverbal){const nv=document.createElement('div');nv.className='obs-note';nv.textContent=nonverbal;msgs.appendChild(nv);}
-  }
+  if(role==='out'){const w=document.createElement('div');w.className='bw out';w.innerHTML=`<div class="bubble out">${escHtml(text)}<div class="bubble-meta"><span class="btime">${getTime()}</span><span class="btick">✓✓</span></div></div>`;msgs.appendChild(w);}
+  else{const w=document.createElement('div');w.className='bw in';w.innerHTML=`<div class="bubble in">${escHtml(text)}<div class="bubble-meta"><span class="btime">${getTime()}</span></div></div>`;msgs.appendChild(w);if(nonverbal){const nv=document.createElement('div');nv.className='obs-note';nv.textContent=nonverbal;msgs.appendChild(nv);}}
   msgs.scrollTop=msgs.scrollHeight;
 }
 
@@ -327,9 +284,7 @@ function updateRapport(text){
   const t=text.toLowerCase();
   const open=['mamá','familia','cansada','no quiero','miedo','vergüenza','años así','decepcionar'];
   const close=['bien gracias','más o menos','jaja','ok'];
-  let d=4;
-  open.forEach(s=>{if(t.includes(s))d+=9;});
-  close.forEach(s=>{if(t.includes(s))d-=2;});
+  let d=4;open.forEach(s=>{if(t.includes(s))d+=9;});close.forEach(s=>{if(t.includes(s))d-=2;});
   rapport=Math.min(95,Math.max(10,rapport+d));
   document.getElementById('rp-fill').style.width=rapport+'%';
   document.getElementById('rp-pct').textContent=rapport+'%';
@@ -343,25 +298,8 @@ function updateRapport(text){
 
 function updateMSE(text){
   const t=text.toLowerCase();
-  const checks={
-    apariencia:['jaja','😊','😅','...'],
-    humor:['ansiosa','nerviosa','cansada','triste','agotada','nervios','más o menos'],
-    afecto:['bien en casa','todo bien'],
-    habla:['trabajo','preocup','mamá','no puedo'],
-    pensamiento:['preocup','algo malo','no paro','todo a la vez'],
-    percepcion:['voces','veo cosas'],
-    cognicion:['concentr','memoria'],
-    insight:['no sé si es tan grave','vine porque'],
-    riesgo:['no sentir nada','hacerme daño','no quiero seguir']
-  };
-  Object.entries(checks).forEach(([key,kws])=>{
-    if(!mseData[key]&&kws.some(k=>t.includes(k))){
-      mseData[key]=mseFull[key];
-      const item=document.getElementById('mi-'+key);
-      const finding=document.getElementById('mf-'+key);
-      if(item&&finding){item.classList.add('filled');finding.textContent=mseData[key];}
-    }
-  });
+  const checks={apariencia:['jaja','😊','😅','...'],humor:['ansiosa','nerviosa','cansada','triste','agotada','nervios','más o menos'],afecto:['bien en casa','todo bien'],habla:['trabajo','preocup','mamá','no puedo'],pensamiento:['preocup','algo malo','no paro','todo a la vez'],percepcion:['voces','veo cosas'],cognicion:['concentr','memoria'],insight:['no sé si es tan grave','vine porque'],riesgo:['no sentir nada','hacerme daño','no quiero seguir']};
+  Object.entries(checks).forEach(([key,kws])=>{if(!mseData[key]&&kws.some(k=>t.includes(k))){mseData[key]=mseFull[key];const item=document.getElementById('mi-'+key);const finding=document.getElementById('mf-'+key);if(item&&finding){item.classList.add('filled');finding.textContent=mseData[key];}}});
 }
 
 async function send(){
@@ -378,20 +316,12 @@ async function send(){
   const typing=document.getElementById('typing');
   typing.style.display='flex';
   document.getElementById('messages').scrollTop=99999;
-
   const contextSystem=SYSTEM+`\n\nRAPPORT: ${rapport}% — turno ${turn}.`;
-
   try{
-    const res=await fetch('/api/chat',{
-      headers:{'Content-Type':'application/json'},
+    const res=await fetch('/.netlify/functions/chat',{
       method:'POST',
-      headers:{
-        'Content-Type':'application/json',
-        'x-api-key':API_KEY,
-        'anthropic-version':'2023-06-01',
-        'anthropic-dangerous-direct-browser-access':'true'
-      },
-      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:600,system:contextSystem,messages:history})
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({system:contextSystem,messages:history})
     });
     const data=await res.json();
     typing.style.display='none';
@@ -423,15 +353,9 @@ function endSession(){
   document.getElementById('stat-rapport').textContent=rapport+'%';
   document.getElementById('stat-mse').textContent=Object.keys(mseData).length+'/9';
   document.getElementById('rep-meta').textContent=`${studentName} · ${now.toLocaleDateString('es-DO')} · DPC-812-T · PUCMM`;
-  const grid=document.getElementById('rep-mse-grid');
-  grid.innerHTML='';
+  const grid=document.getElementById('rep-mse-grid');grid.innerHTML='';
   const domains={apariencia:'Presentación',humor:'Humor',afecto:'Afecto',habla:'Habla',pensamiento:'Pensamiento',percepcion:'Percepción',cognicion:'Cognición',insight:'Insight/Juicio',riesgo:'Riesgo'};
-  Object.entries(domains).forEach(([key,label])=>{
-    const div=document.createElement('div');
-    div.className='mse-rep-item'+(mseData[key]?'':' empty');
-    div.innerHTML=`<div class="mse-rep-domain">${label}</div><div class="mse-rep-value">${mseData[key]||'No evaluado'}</div>`;
-    grid.appendChild(div);
-  });
+  Object.entries(domains).forEach(([key,label])=>{const div=document.createElement('div');div.className='mse-rep-item'+(mseData[key]?'':' empty');div.innerHTML=`<div class="mse-rep-domain">${label}</div><div class="mse-rep-value">${mseData[key]||'No evaluado'}</div>`;grid.appendChild(div);});
   document.getElementById('report-overlay').classList.add('show');
 }
 
@@ -441,30 +365,12 @@ function downloadPDF(){
   const now=new Date();
   const mins=startTime?Math.round((now-startTime)/60000):0;
   const domains={apariencia:'Presentación general',humor:'Humor',afecto:'Afecto',habla:'Habla',pensamiento:'Pensamiento',percepcion:'Percepción',cognicion:'Cognición',insight:'Insight / Juicio',riesgo:'Riesgo / Seguridad'};
-  const mseRows=Object.entries(domains).map(([key,label])=>
-    `<tr><td style="font-weight:600;color:#2E6DA4;padding:7px 10px;border:1px solid #ddd;width:140px">${label}</td><td style="padding:7px 10px;border:1px solid #ddd;font-style:italic;color:${mseData[key]?'#1a1a1a':'#999'}">${mseData[key]||'No evaluado'}</td></tr>`
-  ).join('');
-  const html=`<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Informe Clínico</title>
-<style>body{font-family:Arial,sans-serif;max-width:750px;margin:0 auto;padding:32px;color:#1a1a1a;font-size:13px;line-height:1.6}
-h1{font-size:20px;color:#1B3A5C;margin-bottom:4px}.subtitle{color:#666;font-size:12px;margin-bottom:24px;padding-bottom:12px;border-bottom:2px solid #1B3A5C}
-h2{font-size:13px;font-weight:700;color:#2E6DA4;text-transform:uppercase;letter-spacing:.06em;margin:20px 0 8px;padding-bottom:4px;border-bottom:1px solid #D6E4F0}
-.stats{display:flex;gap:12px;margin-bottom:16px}.stat{text-align:center;background:#F4F6F8;border-radius:8px;padding:10px 16px;flex:1}
-.stat-val{font-size:22px;font-weight:700;color:#2E6DA4}.stat-label{font-size:10px;color:#666;text-transform:uppercase}
-table{width:100%;border-collapse:collapse;margin-bottom:8px}
-.fl{font-size:11px;font-weight:700;color:#666;text-transform:uppercase;margin-top:12px;margin-bottom:4px}
-.fv{background:#F4F6F8;border-radius:6px;padding:9px 12px;min-height:36px;color:#1a1a1a;font-size:12.5px;white-space:pre-wrap;margin-bottom:10px}
-.footer{margin-top:32px;padding-top:12px;border-top:1px solid #ddd;font-size:10.5px;color:#888;text-align:center}
-.badge{display:inline-block;background:#FEF3D0;color:#7A4F00;border:1px solid #c8902a;border-radius:12px;padding:2px 10px;font-size:11px;font-weight:600;margin-bottom:4px}
-@media print{body{padding:20px}}</style></head><body>
+  const mseRows=Object.entries(domains).map(([key,label])=>`<tr><td style="font-weight:600;color:#2E6DA4;padding:7px 10px;border:1px solid #ddd;width:140px">${label}</td><td style="padding:7px 10px;border:1px solid #ddd;font-style:italic;color:${mseData[key]?'#1a1a1a':'#999'}">${mseData[key]||'No evaluado'}</td></tr>`).join('');
+  const html=`<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Informe Clínico</title><style>body{font-family:Arial,sans-serif;max-width:750px;margin:0 auto;padding:32px;color:#1a1a1a;font-size:13px;line-height:1.6}h1{font-size:20px;color:#1B3A5C;margin-bottom:4px}.subtitle{color:#666;font-size:12px;margin-bottom:24px;padding-bottom:12px;border-bottom:2px solid #1B3A5C}h2{font-size:13px;font-weight:700;color:#2E6DA4;text-transform:uppercase;letter-spacing:.06em;margin:20px 0 8px;padding-bottom:4px;border-bottom:1px solid #D6E4F0}.stats{display:flex;gap:12px;margin-bottom:16px}.stat{text-align:center;background:#F4F6F8;border-radius:8px;padding:10px 16px;flex:1}.stat-val{font-size:22px;font-weight:700;color:#2E6DA4}.stat-label{font-size:10px;color:#666;text-transform:uppercase}table{width:100%;border-collapse:collapse;margin-bottom:8px}.fl{font-size:11px;font-weight:700;color:#666;text-transform:uppercase;margin-top:12px;margin-bottom:4px}.fv{background:#F4F6F8;border-radius:6px;padding:9px 12px;min-height:36px;color:#1a1a1a;font-size:12.5px;white-space:pre-wrap;margin-bottom:10px}.footer{margin-top:32px;padding-top:12px;border-top:1px solid #ddd;font-size:10.5px;color:#888;text-align:center}.badge{display:inline-block;background:#FEF3D0;color:#7A4F00;border:1px solid #c8902a;border-radius:12px;padding:2px 10px;font-size:11px;font-weight:600;margin-bottom:4px}@media print{body{padding:20px}}</style></head><body>
 <div class="badge">GAD-7 = 16 · Ansiedad severa · Primera consulta</div>
 <h1>Informe Clínico — Simulación con Valentina R.</h1>
 <div class="subtitle">${studentName} · ${now.toLocaleDateString('es-DO',{weekday:'long',year:'numeric',month:'long',day:'numeric'})} · DPC-812-T · PUCMM</div>
-<div class="stats">
-  <div class="stat"><div class="stat-val">${mins}</div><div class="stat-label">Minutos</div></div>
-  <div class="stat"><div class="stat-val">${turn}</div><div class="stat-label">Intercambios</div></div>
-  <div class="stat"><div class="stat-val">${rapport}%</div><div class="stat-label">Rapport</div></div>
-  <div class="stat"><div class="stat-val">${Object.keys(mseData).length}/9</div><div class="stat-label">MSE</div></div>
-</div>
+<div class="stats"><div class="stat"><div class="stat-val">${mins}</div><div class="stat-label">Minutos</div></div><div class="stat"><div class="stat-val">${turn}</div><div class="stat-label">Intercambios</div></div><div class="stat"><div class="stat-val">${rapport}%</div><div class="stat-label">Rapport</div></div><div class="stat"><div class="stat-val">${Object.keys(mseData).length}/9</div><div class="stat-label">MSE</div></div></div>
 <h2>Examen del Estado Mental</h2><table><tbody>${mseRows}</tbody></table>
 <h2>Formulación Diagnóstica</h2>
 <div class="fl">Hipótesis diagnóstica principal (DSM-5)</div><div class="fv">${document.getElementById('f-diag').value||'No registrado'}</div>
