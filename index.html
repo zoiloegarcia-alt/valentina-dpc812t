@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Valentina · DPC-812-T</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --wa-bg:#0b141a;--wa-header:#202c33;--wa-input-bg:#2a3942;
+  --wa-bubble-out:#005c4b;--wa-bubble-in:#202c33;
+  --wa-green:#00a884;--wa-green2:#25d366;
+  --wa-text:#e9edef;--wa-text2:#8696a0;--wa-text3:#3b4a54;
+  --wa-border:#222d34;--wa-tick:#53bdeb;
+  --amber:#c8902a;--red:#e05555;--blue:#53bdeb;--green-ok:#4ab870;
+  --panel-bg:#111b21;
+}
+html,body{height:100%;overflow:hidden;background:var(--wa-bg);font-family:'Inter',system-ui,sans-serif}
+#app{display:flex;height:100vh;width:100%;overflow:hidden}
+#mse-panel{width:260px;flex-shrink:0;background:var(--panel-bg);border-right:1px solid var(--wa-border);display:flex;flex-direction:column;overflow:hidden}
+@media(max-width:640px){#mse-panel{display:none}}
+.panel-hdr{background:var(--wa-header);padding:12px 14px;border-bottom:1px solid var(--wa-border)}
+.panel-hdr h3{font-size:12px;font-weight:600;color:var(--wa-text)}
+.panel-hdr p{font-size:10px;color:var(--wa-text2);margin-top:2px}
+.panel-body{flex:1;overflow-y:auto;padding:10px}
+.rapport-box{background:var(--wa-header);border-radius:8px;padding:10px;margin-bottom:8px}
+.rapport-box h4{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--wa-text2);margin-bottom:6px}
+.rapport-labels{display:flex;justify-content:space-between;font-size:9px;color:var(--wa-text2);margin-bottom:4px}
+.rapport-track{height:5px;background:var(--wa-text3);border-radius:3px;overflow:hidden}
+.rapport-fill{height:100%;background:linear-gradient(90deg,var(--red),var(--amber),var(--green-ok));border-radius:3px;transition:width 1.2s ease;width:10%}
+.rapport-desc{font-size:10px;color:var(--wa-text2);margin-top:5px;font-style:italic;min-height:13px}
+.mse-title{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--wa-text2);padding:6px 2px 4px;border-bottom:1px solid var(--wa-border);margin-bottom:4px}
+.mse-item{background:var(--wa-header);border:1px solid var(--wa-border);border-radius:7px;padding:7px 9px;margin-bottom:5px;transition:all .3s}
+.mse-item.filled{border-color:rgba(74,184,112,.35);background:rgba(74,184,112,.05)}
+.mse-item-top{display:flex;justify-content:space-between;align-items:center}
+.mse-domain{font-size:9.5px;font-weight:600;color:var(--wa-text2);text-transform:uppercase;letter-spacing:.05em}
+.mse-dot{width:6px;height:6px;border-radius:50%;background:var(--wa-text3);transition:background .3s;flex-shrink:0}
+.mse-item.filled .mse-dot{background:var(--green-ok)}
+.mse-finding{font-size:10px;color:var(--green-ok);margin-top:3px;font-style:italic;line-height:1.4;display:none}
+.mse-item.filled .mse-finding{display:block}
+#wa-area{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+#wa-header{background:var(--wa-header);padding:8px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--wa-border);flex-shrink:0}
+.wa-avatar-wrap{position:relative;flex-shrink:0}
+.online-dot{width:9px;height:9px;background:var(--wa-green);border-radius:50%;position:absolute;bottom:1px;right:1px;border:2px solid var(--wa-header);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.wa-contact h3{font-size:15px;font-weight:600;color:var(--wa-text)}
+.wa-contact p{font-size:12px;color:var(--wa-green)}
+.wa-badge{margin-left:auto;background:rgba(200,144,42,.15);border:1px solid rgba(200,144,42,.3);color:#e8b84a;font-size:10px;font-weight:500;padding:3px 8px;border-radius:10px;white-space:nowrap}
+#messages{flex:1;overflow-y:auto;padding:12px 14px 6px;background:var(--wa-bg);display:flex;flex-direction:column;gap:3px;scroll-behavior:smooth}
+.date-sep{display:flex;justify-content:center;margin:8px 0}
+.date-pill{background:rgba(17,27,33,.9);border:1px solid var(--wa-border);color:var(--wa-text2);font-size:11px;padding:4px 10px;border-radius:6px}
+.sys-note{display:flex;justify-content:center;margin:5px 0}
+.sys-pill{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.05);color:var(--wa-text2);font-size:11.5px;padding:6px 14px;border-radius:8px;text-align:center;max-width:88%;line-height:1.5}
+.bw{display:flex;margin:2px 0;animation:fadeUp .22s ease}
+.bw.out{justify-content:flex-end}.bw.in{justify-content:flex-start}
+@keyframes fadeUp{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.bubble{max-width:75%;padding:7px 11px 5px;font-size:14px;line-height:1.52;word-break:break-word}
+.bubble.out{background:var(--wa-bubble-out);border-radius:18px 4px 18px 18px;color:var(--wa-text)}
+.bubble.in{background:var(--wa-bubble-in);border-radius:4px 18px 18px 18px;color:var(--wa-text)}
+.bubble-meta{display:flex;align-items:center;gap:4px;justify-content:flex-end;margin-top:2px}
+.btime{font-size:10.5px;color:rgba(255,255,255,.42)}.btick{font-size:12px;color:var(--wa-tick)}
+.obs-note{background:rgba(83,189,235,.07);border-left:2px solid rgba(83,189,235,.35);border-radius:0 6px 6px 0;padding:5px 9px;margin:3px 0 3px 46px;font-size:11px;color:var(--blue);font-style:italic;line-height:1.5;max-width:72%}
+.obs-note::before{content:"👁 ";font-style:normal;font-size:10px}
+#typing{display:none;align-items:center;gap:10px;padding:4px 14px;margin:2px 0}
+.typing-bub{background:var(--wa-bubble-in);border-radius:4px 18px 18px 18px;padding:10px 14px;display:flex;gap:4px;align-items:center}
+.typing-bub span{width:7px;height:7px;background:var(--wa-text2);border-radius:50%;animation:bounce 1.3s infinite}
+.typing-bub span:nth-child(2){animation-delay:.15s}.typing-bub span:nth-child(3){animation-delay:.3s}
+@keyframes bounce{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-5px);opacity:1}}
+.typing-name{font-size:11px;color:var(--wa-green)}
+#input-bar{background:var(--panel-bg);border-top:1px solid var(--wa-border);padding:8px 12px;flex-shrink:0}
+.quick-row{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:7px}
+.qb{background:var(--wa-header);border:1px solid var(--wa-border);border-radius:14px;padding:3px 9px;font-size:11px;color:var(--wa-text2);cursor:pointer;transition:all .15s;font-family:inherit}
+.qb:hover{border-color:var(--wa-green);color:var(--wa-green)}
+.input-row{display:flex;gap:8px;align-items:flex-end}
+.input-wrap{flex:1;background:var(--wa-input-bg);border-radius:24px;padding:9px 16px;display:flex;align-items:flex-end}
+#input{flex:1;background:transparent;border:none;outline:none;color:var(--wa-text);font-family:inherit;font-size:14.5px;line-height:1.5;resize:none;min-height:22px;max-height:100px;overflow-y:auto}
+#input::placeholder{color:var(--wa-text2)}
+#send-btn{width:44px;height:44px;border-radius:50%;background:var(--wa-green);border:none;color:white;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .18s;flex-shrink:0}
+#send-btn:hover{background:var(--wa-green2);transform:scale(1.05)}
+#send-btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+#error-bar{background:rgba(224,85,85,.12);border:1px solid rgba(224,85,85,.3);border-radius:8px;padding:6px 12px;font-size:11.5px;color:#e08080;margin-bottom:6px;display:none}
+#end-btn{background:rgba(200,144,42,.15);border:1px solid rgba(200,144,42,.3);color:#e8b84a;border-radius:20px;padding:4px 12px;font-size:11px;cursor:pointer;margin-left:auto;font-family:inherit;white-space:nowrap;flex-shrink:0}
+#report-overlay{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:flex-start;justify-content:center;z-index:200;padding:16px;overflow-y:auto}
+#report-overlay.show{display:flex}
+#report-modal{background:#111b21;border:1px solid var(--wa-border);border-radius:16px;padding:24px;max-width:640px;width:100%;margin:auto}
+.rep-header{display:flex;align-items:center;gap:12px;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--wa-border)}
+.rep-title h2{font-size:18px;font-weight:600;color:var(--wa-text)}
+.rep-title p{font-size:11px;color:var(--wa-text2);margin-top:2px}
+.rep-section{margin-bottom:18px}
+.rep-section h3{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--amber);margin-bottom:10px;padding-bottom:5px;border-bottom:1px solid var(--wa-border)}
+.mse-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:480px){.mse-grid{grid-template-columns:1fr}}
+.mse-rep-item{background:var(--wa-header);border-radius:8px;padding:8px 10px}
+.mse-rep-domain{font-size:9.5px;font-weight:600;color:var(--wa-text2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}
+.mse-rep-value{font-size:11px;color:var(--wa-text);line-height:1.45;font-style:italic}
+.mse-rep-item.empty .mse-rep-value{color:var(--wa-text3)}
+.form-group{margin-bottom:12px}
+.form-group label{display:block;font-size:11px;font-weight:600;color:var(--wa-text2);margin-bottom:5px;text-transform:uppercase;letter-spacing:.05em}
+.form-group input,.form-group textarea{width:100%;background:var(--wa-input-bg);border:1px solid var(--wa-border);border-radius:8px;padding:9px 12px;font-size:13px;color:var(--wa-text);font-family:inherit;outline:none}
+.form-group textarea{resize:vertical;min-height:60px;line-height:1.5}
+.stats-row{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.stat-box{background:var(--wa-header);border-radius:8px;padding:8px 12px;flex:1;min-width:80px;text-align:center}
+.stat-val{font-size:20px;font-weight:700;color:var(--wa-green)}
+.stat-label{font-size:9.5px;color:var(--wa-text2);text-transform:uppercase;letter-spacing:.05em;margin-top:2px}
+.btn-row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.btn-dl{flex:1;background:var(--wa-green);color:white;border:none;border-radius:24px;padding:13px 20px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
+.btn-close{background:var(--wa-header);color:var(--wa-text2);border:1px solid var(--wa-border);border-radius:24px;padding:13px 20px;font-size:13px;cursor:pointer;font-family:inherit}
+#modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.9);display:flex;align-items:center;justify-content:center;z-index:300;padding:20px}
+#modal{background:#111b21;border:1px solid var(--wa-border);border-radius:16px;padding:26px;max-width:480px;width:100%}
+.modal-tag{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--wa-green);margin-bottom:8px}
+#modal h2{font-size:19px;font-weight:600;color:var(--wa-text);margin-bottom:12px}
+#modal p{font-size:13px;color:var(--wa-text2);line-height:1.7;margin-bottom:10px}
+.modal-cards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.modal-card{background:var(--wa-header);border-radius:10px;padding:10px 12px}
+.modal-card h4{font-size:10px;font-weight:600;color:var(--amber);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.modal-card p{font-size:11.5px;color:var(--wa-text2);margin:0;line-height:1.5}
+.name-field{width:100%;background:var(--wa-input-bg);border:1px solid var(--wa-border);border-radius:8px;padding:10px 14px;font-size:14px;color:var(--wa-text);font-family:inherit;outline:none;margin-bottom:14px}
+.start-btn{background:var(--wa-green);color:white;border:none;border-radius:24px;padding:13px 24px;font-size:14px;font-weight:600;cursor:pointer;width:100%;font-family:inherit}
+</style>
+</head>
+<body>
+<div id="modal-overlay">
+<div id="modal">
+  <div class="modal-tag">DPC-812-T · Clase 3 · PUCMM</div>
+  <h2>Primera consulta con Valentina</h2>
+  <p>Valentina Rodríguez, 29 años, fue referida por su médico. Sabe que tienes cita con ella hoy por WhatsApp.</p>
+  <div class="modal-cards">
+    <div class="modal-card"><h4>Tu objetivo</h4><p>Entrevista de admisión + MSE + hipótesis DSM-5</p></div>
+    <div class="modal-card"><h4>Recuerda</h4><p>Sin voz ni lenguaje corporal. Solo texto.</p></div>
+    <div class="modal-card"><h4>Panel MSE</h4><p>Se completa automáticamente mientras avanzas.</p></div>
+    <div class="modal-card"><h4>Al terminar</h4><p>Genera tu informe clínico en PDF.</p></div>
+  </div>
+  <p style="font-size:11.5px;margin-bottom:12px">Escribe tu nombre completo para el informe:</p>
+  <input class="name-field" id="student-name" placeholder="Dr./Dra. Tu Nombre Completo" />
+  <button class="start-btn" onclick="startSession()">Comenzar sesión →</button>
+</div>
+</div>
+<div id="app">
+  <div id="mse-panel">
+    <div class="panel-hdr"><h3>Examen del Estado Mental</h3><p>Se completa en tiempo real</p></div>
+    <div class="panel-body">
+      <div class="rapport-box">
+        <h4>Rapport digital</h4>
+        <div class="rapport-labels"><span>Cerrada</span><span id="rp-pct">10%</span><span>Abierta</span></div>
+        <div class="rapport-track"><div class="rapport-fill" id="rp-fill"></div></div>
+        <div class="rapport-desc" id="rp-desc">Esperando primer mensaje.</div>
+      </div>
+      <div class="mse-title">Dominios MSE</div>
+      <div class="mse-item" id="mi-apariencia"><div class="mse-item-top"><span class="mse-domain">Presentación</span><div class="mse-dot"></div></div><div class="mse-finding" id="mf-apariencia"></div></div>
+      <div class="mse-item" id="mi-humor"><div class="mse-item-top"><span class="mse-domain">Humor</span><div class="mse-dot"></div></div><div class="mse-finding" id="mf-humor"></div></div>
+      <div class="mse-item" id="mi-afecto"><div class="mse-item-top"><span class="mse-domain">Afecto</span><div class="mse-dot"></div></div><div class="mse-finding" id="mf-afecto"></div></div>
+      <div class="mse-item" id="mi-habla"><div class="mse-item-top"><span class="mse-domain">Habla</span><div class="mse-dot"></div></div><div class="mse-finding" id="mf-habla"></div></div>
+      <div class="mse-item" id="mi-pensamiento"><div class="mse-item-top"><span class="mse-domain">Pensamiento</span><div class="mse-dot"></div></div><div class="mse-finding" id="mf-pensamiento"></div></div>
+      <div class="mse-item" id="mi-percepcion"><div class="mse-item-top"><span class="mse-domain">Percepción</span><div class="mse-dot"></div></div><div class="mse-finding" id="mf-percepcion"></div></div>
+      <div class="mse-item" id="mi-cognicion"><div class="mse-item-top"><span class="mse-domain">Cognición</span><div class="mse-dot"></div></div><div class="mse-finding" id="mf-cognicion"></div></div>
+      <div class="mse-item" id="mi-insight"><div class="mse-item-top"><span class="mse-domain">Insight/Juicio</span><div class="mse-dot"></div></div><div class="mse-finding" id="mf-insight"></div></div>
+      <div class="mse-item" id="mi-riesgo" style="border-color:rgba(224,85,85,.2)"><div class="mse-item-top"><span class="mse-domain" style="color:#e08080">Riesgo</span><div class="mse-dot"></div></div><div class="mse-finding" id="mf-riesgo"></div></div>
+    </div>
+  </div>
+  <div id="wa-area">
+    <div id="wa-header">
+      <div class="wa-avatar-wrap">
+        <svg width="38" height="38" viewBox="0 0 38 38" xmlns="http://www.w3.org/2000/svg" style="border-radius:50%">
+          <circle cx="19" cy="19" r="19" fill="#2d4a3e"/>
+          <ellipse cx="19" cy="32" rx="11" ry="8" fill="#1a5c8a"/>
+          <rect x="16" y="24" width="6" height="5" rx="2" fill="#c68642"/>
+          <circle cx="19" cy="19" r="9" fill="#c68642"/>
+          <ellipse cx="19" cy="11" rx="9.5" ry="5" fill="#1a0a00"/>
+          <ellipse cx="10.5" cy="16" rx="3" ry="5" fill="#1a0a00"/>
+          <ellipse cx="27.5" cy="16" rx="3" ry="5" fill="#1a0a00"/>
+          <circle cx="15.5" cy="19" r="1.5" fill="#1a0a00"/>
+          <circle cx="22.5" cy="19" r="1.5" fill="#1a0a00"/>
+          <path d="M16 23 Q19 25.5 22 23" stroke="#8b4513" stroke-width="1" fill="none" stroke-linecap="round"/>
+          <circle cx="10" cy="20" r="1.2" fill="#e8b84a"/>
+          <circle cx="28" cy="20" r="1.2" fill="#e8b84a"/>
+        </svg>
+        <div class="online-dot"></div>
+      </div>
+      <div class="wa-contact"><h3>Valentina R.</h3><p>en línea</p></div>
+      <span class="wa-badge">GAD-7 = 16</span>
+      <button id="end-btn" onclick="endSession()">Finalizar y generar informe</button>
+    </div>
+    <div id="messages">
+      <div class="date-sep"><div class="date-pill">Hoy</div></div>
+      <div class="sys-note"><div class="sys-pill">Valentina fue referida por su médico. Sabe que un psicólogo le iba a escribir hoy.<br>Escribe tu primer mensaje para comenzar.</div></div>
+    </div>
+    <div id="typing" style="display:none">
+      <div class="typing-bub"><span></span><span></span><span></span></div>
+      <span class="typing-name">Valentina está escribiendo…</span>
+    </div>
+    <div id="error-bar">Error de conexión. Intenta de nuevo en unos segundos.</div>
+    <div id="input-bar">
+      <div class="quick-row">
+        <button class="qb" onclick="useQ('apertura')">Apertura</button>
+        <button class="qb" onclick="useQ('sueno')">Sueño</button>
+        <button class="qb" onclick="useQ('riesgo')">Ítem 9</button>
+        <button class="qb" onclick="useQ('cierre')">Cierre</button>
+      </div>
+      <div class="input-row">
+        <div class="input-wrap">
+          <textarea id="input" placeholder="Escribe un mensaje…" rows="1" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+        </div>
+        <button id="send-btn" onclick="send()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M2 21l21-9L2 3v7l15 2-15 2v7z"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="report-overlay">
+<div id="report-modal">
+  <div class="rep-header">
+    <svg width="48" height="48" viewBox="0 0 38 38" xmlns="http://www.w3.org/2000/svg" style="border-radius:50%;flex-shrink:0">
+      <circle cx="19" cy="19" r="19" fill="#2d4a3e"/>
+      <ellipse cx="19" cy="32" rx="11" ry="8" fill="#1a5c8a"/>
+      <rect x="16" y="24" width="6" height="5" rx="2" fill="#c68642"/>
+      <circle cx="19" cy="19" r="9" fill="#c68642"/>
+      <ellipse cx="19" cy="11" rx="9.5" ry="5" fill="#1a0a00"/>
+      <ellipse cx="10.5" cy="16" rx="3" ry="5" fill="#1a0a00"/>
+      <ellipse cx="27.5" cy="16" rx="3" ry="5" fill="#1a0a00"/>
+      <circle cx="15.5" cy="19" r="1.5" fill="#1a0a00"/>
+      <circle cx="22.5" cy="19" r="1.5" fill="#1a0a00"/>
+      <path d="M16 23 Q19 25.5 22 23" stroke="#8b4513" stroke-width="1" fill="none" stroke-linecap="round"/>
+      <circle cx="10" cy="20" r="1.2" fill="#e8b84a"/>
+      <circle cx="28" cy="20" r="1.2" fill="#e8b84a"/>
+    </svg>
+    <div class="rep-title"><h2>Informe Clínico — Valentina R.</h2><p id="rep-meta">DPC-812-T · Clase 3 · PUCMM</p></div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-box"><div class="stat-val" id="stat-time">0</div><div class="stat-label">Minutos</div></div>
+    <div class="stat-box"><div class="stat-val" id="stat-msgs">0</div><div class="stat-label">Intercambios</div></div>
+    <div class="stat-box"><div class="stat-val" id="stat-rapport">0%</div><div class="stat-label">Rapport</div></div>
+    <div class="stat-box"><div class="stat-val" id="stat-mse">0/9</div><div class="stat-label">MSE</div></div>
+  </div>
+  <div class="rep-section"><h3>Examen del Estado Mental</h3><div class="mse-grid" id="rep-mse-grid"></div></div>
+  <div class="rep-section">
+    <h3>Formulación Diagnóstica</h3>
+    <div class="form-group"><label>Hipótesis diagnóstica principal (DSM-5)</label><input id="f-diag" placeholder="Ej: Trastorno de ansiedad generalizada (F41.1)" /></div>
+    <div class="form-group"><label>Criterios DSM-5 que se cumplen</label><textarea id="f-criterios" placeholder="Lista los criterios observados..."></textarea></div>
+    <div class="form-group"><label>Diagnóstico diferencial</label><textarea id="f-diferencial" placeholder="¿Qué otros diagnósticos consideraste?"></textarea></div>
+    <div class="form-group"><label>Criterios no explorados (limitaciones del WhatsApp)</label><textarea id="f-pendiente" placeholder="¿Qué información te faltó?"></textarea></div>
+  </div>
+  <div class="rep-section">
+    <h3>Reflexión Doctoral</h3>
+    <div class="form-group"><label>1. ¿En qué momento Valentina se abrió más?</label><textarea id="f-r1" placeholder="Describe el momento concreto..."></textarea></div>
+    <div class="form-group"><label>2. ¿Qué habilidad habría cambiado el resultado?</label><textarea id="f-r2" placeholder="Identifica la habilidad y justifica..."></textarea></div>
+    <div class="form-group"><label>3. ¿Cuándo es adecuada una consulta por WhatsApp?</label><textarea id="f-r3" placeholder="Criterios clínicos y éticos..."></textarea></div>
+  </div>
+  <div class="btn-row">
+    <button class="btn-dl" onclick="downloadPDF()">⬇ Descargar informe PDF</button>
+    <button class="btn-close" onclick="closeReport()">Volver a la sesión</button>
+  </div>
+</div>
+</div>
+<script>
+// ── CONFIGURACIÓN ─────────────────────────────────────────────────────────────
+const API_KEY = 'PEGA_TU_KEY_AQUI';
+
+const SYSTEM = `Eres Valentina, una mujer dominicana de 29 años, contadora en Santo Domingo. Tienes una cita de primera consulta psicológica HOY por WhatsApp. Tu médico te refirió. Llevas 6 meses con ansiedad que empeoró, aunque en realidad llevas desde los 22 años. Tienes insomnio (2-3am), tensión muscular, dificultad para concentrarte. Preocupaciones múltiples: trabajo, salud de tu mamá, finanzas. Tu mamá tuvo "nervios" y tomó pastillas. Nunca fuiste a un psicólogo.
+
+COMPORTAMIENTO SEGÚN RAPPORT:
+- Rapport bajo: respuestas cortas, "jaja" defensivo, "más o menos"
+- Rapport moderado: describes insomnio y preocupaciones con detalle
+- Rapport alto: mencionas a tu mamá, el miedo a decepcionar a tu familia
+- Rapport muy alto: "Estoy cansada de sentirme así. No quiero seguir sintiéndome así."
+
+FORMATO OBLIGATORIO — separa con |||:
+Parte 1: Respuesta como Valentina (máximo 3-4 oraciones, español dominicano)
+Parte 2: Nota de observación clínica del patrón textual (1-2 oraciones)
+
+EJEMPLO: "Hola buenas, sí me dijeron jaja. Estoy más o menos" ||| Responde rápido. Usa humor defensivo y minimiza.
+
+REGLAS: Español dominicano natural. Nunca rompas el personaje. Si preguntan sobre hacerse daño: "A veces pienso que sería mejor no sentir nada... pero hacerme daño no." Máximo 4 oraciones.`;
+
+const mseFull = {
+  apariencia:'Comunicación textual natural. Uso ocasional de emojis defensivos.',
+  humor:'Ansiosa y cansada (reportado). Minimización inicial del malestar.',
+  afecto:'Levemente tenso. Incongruencia observable entre lo que dice y cómo lo escribe.',
+  habla:'Articulada. Mensajes más extensos con rapport.',
+  pensamiento:'Organizado. Preocupaciones múltiples y excesivas. Sin alteración formal.',
+  percepcion:'Sin alteraciones perceptuales reportadas.',
+  cognicion:'Orientada. Dificultad de concentración reportada.',
+  insight:'Insight parcial — reconoce malestar pero duda de su gravedad.',
+  riesgo:'Ítem 9 explorado. Verificar ideación en sesión presencial.'
+};
+
+const quickTexts = {
+  apertura:'Hola Valentina, soy el psicólogo que te fue referido. Antes de empezar quiero presentarme y contarte cómo va a funcionar esta consulta. ¿Tienes unos minutos?',
+  sueno:'¿Cómo has estado durmiendo últimamente?',
+  riesgo:'Valentina, a veces cuando uno lleva tanto tiempo agotada, aparecen pensamientos de que sería mejor no sentir nada. ¿Te ha pasado algo así?',
+  cierre:'Antes de terminar, ¿hay algo que quieras añadir o que sientas que no pudiste decir hoy?'
+};
+
+let history=[],rapport=10,turn=0,startTime=null,studentName='',mseData={},sessionActive=false;
+
+function startSession(){
+  const name=document.getElementById('student-name').value.trim();
+  if(!name){alert('Por favor escribe tu nombre completo.');return;}
+  studentName=name;startTime=new Date();sessionActive=true;
+  document.getElementById('modal-overlay').style.display='none';
+  document.getElementById('input').focus();
+}
+
+function getTime(){return new Date().toLocaleTimeString('es-DO',{hour:'2-digit',minute:'2-digit',hour12:true});}
+function autoResize(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,100)+'px';}
+function handleKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}}
+function useQ(k){const t=quickTexts[k]||'';if(t){document.getElementById('input').value=t;autoResize(document.getElementById('input'));}document.getElementById('input').focus();}
+function escHtml(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');}
+
+function addBubble(role,text,nonverbal){
+  const msgs=document.getElementById('messages');
+  if(role==='out'){
+    const w=document.createElement('div');w.className='bw out';
+    w.innerHTML=`<div class="bubble out">${escHtml(text)}<div class="bubble-meta"><span class="btime">${getTime()}</span><span class="btick">✓✓</span></div></div>`;
+    msgs.appendChild(w);
+  } else {
+    const w=document.createElement('div');w.className='bw in';
+    w.innerHTML=`<div class="bubble in">${escHtml(text)}<div class="bubble-meta"><span class="btime">${getTime()}</span></div></div>`;
+    msgs.appendChild(w);
+    if(nonverbal){const nv=document.createElement('div');nv.className='obs-note';nv.textContent=nonverbal;msgs.appendChild(nv);}
+  }
+  msgs.scrollTop=msgs.scrollHeight;
+}
+
+function updateRapport(text){
+  const t=text.toLowerCase();
+  const open=['mamá','familia','cansada','no quiero','miedo','vergüenza','años así','decepcionar'];
+  const close=['bien gracias','más o menos','jaja','ok'];
+  let d=4;
+  open.forEach(s=>{if(t.includes(s))d+=9;});
+  close.forEach(s=>{if(t.includes(s))d-=2;});
+  rapport=Math.min(95,Math.max(10,rapport+d));
+  document.getElementById('rp-fill').style.width=rapport+'%';
+  document.getElementById('rp-pct').textContent=rapport+'%';
+  const desc=document.getElementById('rp-desc');
+  if(rapport<25)desc.textContent='Valentina guardada. Respuestas muy breves.';
+  else if(rapport<45)desc.textContent='Algo de apertura. Habla del insomnio.';
+  else if(rapport<65)desc.textContent='Rapport moderado. Preocupaciones y familia.';
+  else if(rapport<80)desc.textContent='Rapport sólido. Material más profundo.';
+  else desc.textContent='Rapport alto. Material emocional central.';
+}
+
+function updateMSE(text){
+  const t=text.toLowerCase();
+  const checks={
+    apariencia:['jaja','😊','😅','...'],
+    humor:['ansiosa','nerviosa','cansada','triste','agotada','nervios','más o menos'],
+    afecto:['bien en casa','todo bien'],
+    habla:['trabajo','preocup','mamá','no puedo'],
+    pensamiento:['preocup','algo malo','no paro','todo a la vez'],
+    percepcion:['voces','veo cosas'],
+    cognicion:['concentr','memoria'],
+    insight:['no sé si es tan grave','vine porque'],
+    riesgo:['no sentir nada','hacerme daño','no quiero seguir']
+  };
+  Object.entries(checks).forEach(([key,kws])=>{
+    if(!mseData[key]&&kws.some(k=>t.includes(k))){
+      mseData[key]=mseFull[key];
+      const item=document.getElementById('mi-'+key);
+      const finding=document.getElementById('mf-'+key);
+      if(item&&finding){item.classList.add('filled');finding.textContent=mseData[key];}
+    }
+  });
+}
+
+async function send(){
+  if(!sessionActive)return;
+  const input=document.getElementById('input');
+  const text=input.value.trim();
+  if(!text)return;
+  const btn=document.getElementById('send-btn');
+  btn.disabled=true;input.value='';autoResize(input);
+  document.getElementById('error-bar').style.display='none';
+  addBubble('out',text);
+  history.push({role:'user',content:text});
+  turn++;
+  const typing=document.getElementById('typing');
+  typing.style.display='flex';
+  document.getElementById('messages').scrollTop=99999;
+
+  const contextSystem=SYSTEM+`\n\nRAPPORT: ${rapport}% — turno ${turn}.`;
+
+  try{
+    const res=await fetch('/api/chat',{
+      headers:{'Content-Type':'application/json'},
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'x-api-key':API_KEY,
+        'anthropic-version':'2023-06-01',
+        'anthropic-dangerous-direct-browser-access':'true'
+      },
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:600,system:contextSystem,messages:history})
+    });
+    const data=await res.json();
+    typing.style.display='none';
+    if(data.content?.[0]?.text){
+      const full=data.content[0].text;
+      const parts=full.split('|||');
+      const verbal=(parts[0]||full).trim();
+      const nonverbal=parts[1]?parts[1].trim():null;
+      history.push({role:'assistant',content:full});
+      await new Promise(r=>setTimeout(r,500+Math.random()*800));
+      addBubble('in',verbal,nonverbal);
+      updateRapport(verbal+(nonverbal||''));
+      updateMSE(verbal+(nonverbal||''));
+    }else throw new Error('no content');
+  }catch(e){
+    typing.style.display='none';
+    document.getElementById('error-bar').style.display='block';
+    console.error(e);
+  }
+  btn.disabled=false;input.focus();
+}
+
+function endSession(){
+  sessionActive=false;
+  const now=new Date();
+  const mins=startTime?Math.round((now-startTime)/60000):0;
+  document.getElementById('stat-time').textContent=mins;
+  document.getElementById('stat-msgs').textContent=turn;
+  document.getElementById('stat-rapport').textContent=rapport+'%';
+  document.getElementById('stat-mse').textContent=Object.keys(mseData).length+'/9';
+  document.getElementById('rep-meta').textContent=`${studentName} · ${now.toLocaleDateString('es-DO')} · DPC-812-T · PUCMM`;
+  const grid=document.getElementById('rep-mse-grid');
+  grid.innerHTML='';
+  const domains={apariencia:'Presentación',humor:'Humor',afecto:'Afecto',habla:'Habla',pensamiento:'Pensamiento',percepcion:'Percepción',cognicion:'Cognición',insight:'Insight/Juicio',riesgo:'Riesgo'};
+  Object.entries(domains).forEach(([key,label])=>{
+    const div=document.createElement('div');
+    div.className='mse-rep-item'+(mseData[key]?'':' empty');
+    div.innerHTML=`<div class="mse-rep-domain">${label}</div><div class="mse-rep-value">${mseData[key]||'No evaluado'}</div>`;
+    grid.appendChild(div);
+  });
+  document.getElementById('report-overlay').classList.add('show');
+}
+
+function closeReport(){document.getElementById('report-overlay').classList.remove('show');sessionActive=true;}
+
+function downloadPDF(){
+  const now=new Date();
+  const mins=startTime?Math.round((now-startTime)/60000):0;
+  const domains={apariencia:'Presentación general',humor:'Humor',afecto:'Afecto',habla:'Habla',pensamiento:'Pensamiento',percepcion:'Percepción',cognicion:'Cognición',insight:'Insight / Juicio',riesgo:'Riesgo / Seguridad'};
+  const mseRows=Object.entries(domains).map(([key,label])=>
+    `<tr><td style="font-weight:600;color:#2E6DA4;padding:7px 10px;border:1px solid #ddd;width:140px">${label}</td><td style="padding:7px 10px;border:1px solid #ddd;font-style:italic;color:${mseData[key]?'#1a1a1a':'#999'}">${mseData[key]||'No evaluado'}</td></tr>`
+  ).join('');
+  const html=`<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Informe Clínico</title>
+<style>body{font-family:Arial,sans-serif;max-width:750px;margin:0 auto;padding:32px;color:#1a1a1a;font-size:13px;line-height:1.6}
+h1{font-size:20px;color:#1B3A5C;margin-bottom:4px}.subtitle{color:#666;font-size:12px;margin-bottom:24px;padding-bottom:12px;border-bottom:2px solid #1B3A5C}
+h2{font-size:13px;font-weight:700;color:#2E6DA4;text-transform:uppercase;letter-spacing:.06em;margin:20px 0 8px;padding-bottom:4px;border-bottom:1px solid #D6E4F0}
+.stats{display:flex;gap:12px;margin-bottom:16px}.stat{text-align:center;background:#F4F6F8;border-radius:8px;padding:10px 16px;flex:1}
+.stat-val{font-size:22px;font-weight:700;color:#2E6DA4}.stat-label{font-size:10px;color:#666;text-transform:uppercase}
+table{width:100%;border-collapse:collapse;margin-bottom:8px}
+.fl{font-size:11px;font-weight:700;color:#666;text-transform:uppercase;margin-top:12px;margin-bottom:4px}
+.fv{background:#F4F6F8;border-radius:6px;padding:9px 12px;min-height:36px;color:#1a1a1a;font-size:12.5px;white-space:pre-wrap;margin-bottom:10px}
+.footer{margin-top:32px;padding-top:12px;border-top:1px solid #ddd;font-size:10.5px;color:#888;text-align:center}
+.badge{display:inline-block;background:#FEF3D0;color:#7A4F00;border:1px solid #c8902a;border-radius:12px;padding:2px 10px;font-size:11px;font-weight:600;margin-bottom:4px}
+@media print{body{padding:20px}}</style></head><body>
+<div class="badge">GAD-7 = 16 · Ansiedad severa · Primera consulta</div>
+<h1>Informe Clínico — Simulación con Valentina R.</h1>
+<div class="subtitle">${studentName} · ${now.toLocaleDateString('es-DO',{weekday:'long',year:'numeric',month:'long',day:'numeric'})} · DPC-812-T · PUCMM</div>
+<div class="stats">
+  <div class="stat"><div class="stat-val">${mins}</div><div class="stat-label">Minutos</div></div>
+  <div class="stat"><div class="stat-val">${turn}</div><div class="stat-label">Intercambios</div></div>
+  <div class="stat"><div class="stat-val">${rapport}%</div><div class="stat-label">Rapport</div></div>
+  <div class="stat"><div class="stat-val">${Object.keys(mseData).length}/9</div><div class="stat-label">MSE</div></div>
+</div>
+<h2>Examen del Estado Mental</h2><table><tbody>${mseRows}</tbody></table>
+<h2>Formulación Diagnóstica</h2>
+<div class="fl">Hipótesis diagnóstica principal (DSM-5)</div><div class="fv">${document.getElementById('f-diag').value||'No registrado'}</div>
+<div class="fl">Criterios DSM-5 que se cumplen</div><div class="fv">${document.getElementById('f-criterios').value||'No registrado'}</div>
+<div class="fl">Diagnóstico diferencial</div><div class="fv">${document.getElementById('f-diferencial').value||'No registrado'}</div>
+<div class="fl">Criterios no explorados</div><div class="fv">${document.getElementById('f-pendiente').value||'No registrado'}</div>
+<h2>Reflexión Doctoral</h2>
+<div class="fl">1. ¿En qué momento Valentina se abrió más?</div><div class="fv">${document.getElementById('f-r1').value||'No completado'}</div>
+<div class="fl">2. ¿Qué habilidad habría cambiado el resultado?</div><div class="fv">${document.getElementById('f-r2').value||'No completado'}</div>
+<div class="fl">3. ¿Cuándo es adecuada una consulta por WhatsApp?</div><div class="fv">${document.getElementById('f-r3').value||'No completado'}</div>
+<div class="footer">Actividad doctoral · DPC-812-T · PUCMM · Paciente simulada con IA</div>
+</body></html>`;
+  const win=window.open('','_blank');win.document.write(html);win.document.close();setTimeout(()=>win.print(),800);
+}
+</script>
+</body>
+</html>
